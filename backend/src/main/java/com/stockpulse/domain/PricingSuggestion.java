@@ -30,4 +30,9 @@ public class PricingSuggestion extends Suggestion {
         this.recommendedPrice = advice.recommendedPrice();
         this.direction = Direction.between(currentPrice, recommendedPrice);
     }
+
+    @Override
+    public void applyTo(Product product) {
+        product.setCurrentPrice(recommendedPrice);
+    }
 }

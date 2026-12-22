@@ -23,4 +23,9 @@ public class ReorderSuggestion extends Suggestion {
         this.recommendedQuantity = advice.recommendedQuantity();
         this.leadTimeDays = advice.leadTimeDays();
     }
+
+    @Override
+    public void applyTo(Product product) {
+        product.setStockLevel(product.getStockLevel() + recommendedQuantity);
+    }
 }

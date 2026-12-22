@@ -83,7 +83,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding:
 
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: 7px 10px; text-align: left; white-space: nowrap; }
+th, td { padding: 7px 8px; text-align: left; white-space: nowrap; }
 thead th { font-size: 12px; color: var(--muted); white-space: normal; vertical-align: bottom; }
 tbody tr { border-top: 1px solid var(--line); }
 tbody th { font-weight: 600; }
