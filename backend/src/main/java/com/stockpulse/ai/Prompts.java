@@ -7,10 +7,11 @@ import java.util.Locale;
 /** Inventory-low and demand-spike are different merchandising decisions, so they get different prompts. */
 final class Prompts {
 
+    // Placeholders, not sample numbers: the model tends to copy samples into its answer
     private static final String PRICING_JSON = """
 
             Reply with JSON only, in exactly this shape:
-            {"recommendedPrice": 29.99, "direction": "INCREASE|DECREASE|HOLD", "confidence": 0.0-1.0, "reasoning": "2-3 plain sentences a merchandiser can act on"}
+            {"recommendedPrice": <number>, "direction": "INCREASE|DECREASE|HOLD", "confidence": <number from 0 to 1>, "reasoning": "2-3 plain sentences a merchandiser can act on"}
             """;
 
     private Prompts() {
@@ -69,7 +70,7 @@ final class Prompts {
                 above its peers, and less when it is weak, so cash is not tied up. Never exceed %d units.
 
                 Reply with JSON only, in exactly this shape:
-                {"recommendedQuantity": 150, "confidence": 0.0-1.0, "reasoning": "2-3 plain sentences a merchandiser can act on"}
+                {"recommendedQuantity": <whole number>, "confidence": <number from 0 to 1>, "reasoning": "2-3 plain sentences a merchandiser can act on"}
                 """.formatted(trigger(c), facts(c), Math.max(1, c.reorderThreshold() * 3 - c.stockLevel()),
                 AiReplies.maxQuantity(c));
     }
