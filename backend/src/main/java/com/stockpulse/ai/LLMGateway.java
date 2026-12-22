@@ -10,21 +10,23 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
-/** HTTP for Gemini and Groq. Returns the model's raw text, or throws on any failure. */
+/** HTTP for Gemini, Groq and a LiteLLM proxy. Returns the model's raw text, or throws on any failure. */
 @Component
 public class LLMGateway {
 
     private final String provider;
     private final String apiKey;
     private final String model;
+    private final String product;
     private final RestClient http;
 
     public LLMGateway(@Value("${llm.provider}") String provider, @Value("${llm.api-key}") String apiKey,
                       @Value("${llm.model}") String model, @Value("${llm.base-url}") String baseUrl,
-                      @Value("${llm.timeout}") Duration timeout) {
+                      @Value("${llm.product}") String product, @Value("${llm.timeout}") Duration timeout) {
         this.provider = provider;
         this.apiKey = apiKey;
         this.model = model;
+        this.product = product;
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory();
         factory.setReadTimeout(timeout); // covers the whole exchange, connecting included
         this.http = RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
@@ -36,7 +38,8 @@ public class LLMGateway {
         }
         return switch (provider) {
             case "gemini" -> callGemini(prompt);
-            case "groq" -> callGroq(prompt);
+            case "groq" -> callOpenAiStyle(prompt, "/openai/v1/chat/completions");
+            case "litellm" -> callOpenAiStyle(prompt, "/v1/chat/completions");
             default -> throw new IllegalStateException("Unknown LLM provider: " + provider);
         };
     }
@@ -55,9 +58,14 @@ public class LLMGateway {
                 .at("/candidates/0/content/parts/0/text").asText();
     }
 
-    private String callGroq(String prompt) {
-        return http.post().uri("/openai/v1/chat/completions")
-                .headers(h -> h.setBearerAuth(apiKey))
+    private String callOpenAiStyle(String prompt, String path) {
+        return http.post().uri(path)
+                .headers(h -> {
+                    h.setBearerAuth(apiKey);
+                    if (!product.isBlank()) {
+                        h.set("product", product); // required by our LiteLLM proxy
+                    }
+                })
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of(
                         "model", model,

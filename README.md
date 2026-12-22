@@ -20,12 +20,22 @@ For the console, in a second terminal: `cd frontend`, `npm install`, `npm run de
 ### Turn on the AI
 
 Without a key the app still works: every suggestion falls back to the rules and is marked `"source":"RULE"`.
-Set the key in your terminal before starting. Never put it in a file in this repo.
+Set the key in your terminal before starting. Never commit it.
 
 PowerShell: `$env:LLM_API_KEY = "your-key"`   |   bash: `export LLM_API_KEY=your-key`
 
 The default is Gemini `gemini-3.6-flash`. For Groq, also set `LLM_PROVIDER=groq`, `LLM_MODEL=openai/gpt-oss-20b`
 and `LLM_BASE_URL=https://api.groq.com`.
+
+For a LiteLLM proxy, or to keep the key between restarts, create `backend/.env` (git-ignored):
+
+```
+llm.provider=litellm
+llm.base-url=https://your-litellm-host
+llm.model=your-model
+llm.product=your-product-code
+LLM_API_KEY=your-key
+```
 
 ## Demo (bash; restart the app first so the numbers match)
 
