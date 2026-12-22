@@ -4,10 +4,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /** Finds every strategy bean and runs the active one. HTTP and async callers both come through here. */
+@Slf4j
 @Component
 public class CommerceAdvisor {
 
@@ -35,12 +37,28 @@ public class CommerceAdvisor {
         active = name;
     }
 
-    // A strategy may cover only one contract (e.g. competitor pricing); the rule covers the other.
+    // A strategy may cover only one contract (e.g. competitor pricing); the rule then covers the other.
+
     public PricingAdvice pricing(ProductContext ctx) {
-        return pricing.getOrDefault(active, pricing.get(RULE)).recommend(ctx);
+        PricingStrategy rule = pricing.get(RULE);
+        PricingStrategy chosen = pricing.getOrDefault(active, rule);
+        return withFallback(ctx, "pricing", chosen::recommend, rule::recommend);
     }
 
     public ReorderAdvice reorder(ProductContext ctx) {
-        return reorder.getOrDefault(active, reorder.get(RULE)).recommend(ctx);
+        ReorderStrategy rule = reorder.get(RULE);
+        ReorderStrategy chosen = reorder.getOrDefault(active, rule);
+        return withFallback(ctx, "reorder", chosen::recommend, rule::recommend);
+    }
+
+    // One fallback for every strategy and every caller, so a failing LLM can never lose a suggestion.
+    private <A> A withFallback(ProductContext ctx, String type, Function<ProductContext, A> chosen,
+                               Function<ProductContext, A> rule) {
+        try {
+            return chosen.apply(ctx);
+        } catch (RuntimeException e) {
+            log.warn("Strategy '{}' failed for {} of {} ({}), using the rule: {}", active, type, ctx.productId(), ctx.reason(), e.toString());
+            return rule.apply(ctx);
+        }
     }
 }
