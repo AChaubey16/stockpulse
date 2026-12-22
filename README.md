@@ -25,8 +25,12 @@ Set the key in your terminal before starting. Never commit it.
 
 PowerShell: `$env:LLM_API_KEY = "your-key"`   |   bash: `export LLM_API_KEY=your-key`
 
-The default is Gemini `gemini-3.6-flash`. For Groq, also set `LLM_PROVIDER=groq`, `LLM_MODEL=openai/gpt-oss-20b`
-and `LLM_BASE_URL=https://api.groq.com`.
+The default is a private LiteLLM proxy. To use your own key, also set these three variables:
+
+| Provider | `LLM_PROVIDER` | `LLM_MODEL` | `LLM_BASE_URL` |
+|---|---|---|---|
+| Gemini | `gemini` | `gemini-3.6-flash` | `https://generativelanguage.googleapis.com` |
+| Groq | `groq` | `openai/gpt-oss-20b` | `https://api.groq.com` |
 
 For a LiteLLM proxy, or to keep the key between restarts, create `backend/.env` (git-ignored):
 
