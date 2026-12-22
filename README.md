@@ -2,7 +2,8 @@
 
 Watches stock and demand, suggests price changes and reorders, and waits for a person to approve them.
 
-The backend is in `/backend` and the merchandising console in `/frontend`. Design decisions are in [ADR.md](ADR.md).
+The backend is in `/backend` and the merchandising console in `/frontend`. Design decisions are in
+[ADR.md](ADR.md), and the console has its own [README](frontend/README.md) and [ADR](frontend/ADR.md).
 
 ## Run it (under 5 minutes)
 
@@ -15,7 +16,7 @@ mvn spring-boot:run
 
 The API is at http://localhost:8080 with 8 seed products. CORS is open for http://localhost:5173.
 
-For the console, in a second terminal: `cd frontend`, `npm install`, `npm run dev`, then open http://localhost:5173.
+For the console (needs Node 22.12 or newer), in a second terminal: `cd frontend`, `npm install`, `npm run dev`, then open http://localhost:5173.
 
 ### Turn on the AI
 

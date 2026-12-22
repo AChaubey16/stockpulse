@@ -1,6 +1,7 @@
 # Architecture decisions
 
-Paths are relative to `backend/src/main/java/com/stockpulse/`.
+Paths are relative to `backend/src/main/java/com/stockpulse/`. The console decisions, including why React, are in
+[frontend/ADR.md](frontend/ADR.md).
 
 ## 1. Where commerce logic lives
 
